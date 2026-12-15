@@ -126,40 +126,94 @@ def optimize(instance, scenarios):
 
 
 def score_case(instance, scenario, item):
+    violations = []
+
+    def report(code, message, **facts):
+        violations.append({"code": code, "message": message, **facts})
+
     if not isinstance(item, dict) or set(item) != {"handoff", "routes"}:
-        return {"error": "A scenario needs exactly handoff and routes fields"}
+        report("scenario_fields", "A scenario needs exactly handoff and routes fields")
+        return {"error": violations[0]["message"], "violations": violations}
+
     slot, routes = item["handoff"], item["routes"]
-    if type(slot) is not int or slot not in scenario["handoff_slots"]:
-        return {"error": "Invalid handoff time"}
-    if not isinstance(routes, dict) or set(routes) != {w["id"] for w in instance["workers"]}:
-        return {"error": "Expected exactly one route per worker"}
-    model = timed_instance(instance, slot)
+    if type(slot) is int and slot in scenario["handoff_slots"]:
+        model = timed_instance(instance, slot)
+    else:
+        report("invalid_handoff", "Invalid handoff time", actual=slot, allowed=scenario["handoff_slots"])
+        model = None
+
+    worker_ids = {worker["id"] for worker in instance["workers"]}
+    if not isinstance(routes, dict):
+        report("worker_routes", "Expected exactly one route per worker")
+        return {"error": violations[0]["message"], "violations": violations}
+    if set(routes) != worker_ids:
+        report(
+            "worker_routes", "Expected exactly one route per worker",
+            missing=sorted(worker_ids - routes.keys()), unexpected=sorted(routes.keys() - worker_ids),
+        )
+
     evaluated = {}
-    assignments = {}
+    coverage = {}
+    stops = set(instance["visits"]) | {HANDOFF}
     for worker in instance["workers"]:
         tag = worker["id"]
+        if tag not in routes:
+            continue
         order = routes[tag]
-        if not isinstance(order, list) or any(
-            not isinstance(stop, str) or stop not in model["visits"] for stop in order
-        ):
-            return {"error": f"{tag} has an invalid route or stop"}
-        if order.count(HANDOFF) != int(tag in PARTICIPANTS):
-            return {"error": f"{tag} has the wrong number of handoff stops"}
-        calls = [stop for stop in order if stop != HANDOFF]
-        if len(calls) != instance["stops_per_worker"] or len(set(calls)) != len(calls):
-            return {"error": f"{tag} has the wrong set of home visits"}
-        if set(calls) & assignments.keys():
-            return {"error": "Home visit served more than once"}
-        assignments.update(dict.fromkeys(calls, tag))
-        record = route_record(model, scenario, worker, order)
-        if "error" in record:
-            return {"error": f"{tag}: {record['error']}"}
-        evaluated[tag] = record
-    if assignments.keys() != instance["visits"].keys():
-        return {"error": "Expected every home visit to be served"}
-    cost = sum(route["cost"] for route in evaluated.values())
-    if cost > scenario["budget"]:
-        return {"error": f"cost {cost} exceeds budget {scenario['budget']}"}
+        if not isinstance(order, list):
+            report("invalid_route", f"{tag} has an invalid route or stop", worker=tag)
+            continue
+        invalid = [stop for stop in order if not isinstance(stop, str) or stop not in stops]
+        if invalid:
+            report("unknown_stop", f"{tag} has an invalid route or stop", worker=tag, stops=invalid)
+        known = [stop for stop in order if isinstance(stop, str) and stop in stops]
+        meetings = known.count(HANDOFF)
+        expected_meetings = int(tag in PARTICIPANTS)
+        if meetings != expected_meetings:
+            report(
+                "handoff_count", f"{tag} has the wrong number of handoff stops",
+                worker=tag, actual=meetings, expected=expected_meetings,
+            )
+        calls = [stop for stop in known if stop != HANDOFF]
+        if len(calls) != instance["stops_per_worker"]:
+            report(
+                "visit_count", f"{tag} has the wrong set of home visits",
+                worker=tag, actual=len(calls), expected=instance["stops_per_worker"],
+            )
+        for stop in calls:
+            coverage.setdefault(stop, []).append(tag)
+
+        if model is not None and not invalid:
+            record = route_record(model, scenario, worker, order, diagnose=True)
+            for issue in record.get("violations", ()):
+                code = issue["code"]
+                if code == "late_start" and issue["stop"] == HANDOFF:
+                    code = "late_handoff"
+                violations.append({**issue, "code": code, "worker": tag})
+            evaluated[tag] = record
+
+    missing = sorted(instance["visits"].keys() - coverage.keys())
+    if missing:
+        report("missing_visits", "Expected every home visit to be served", visits=missing)
+    duplicate = {stop: tags for stop, tags in sorted(coverage.items()) if len(tags) > 1}
+    if duplicate:
+        report("duplicate_visits", "Home visit served more than once", visits=duplicate)
+
+    cost = None
+    if evaluated.keys() == worker_ids and all(route["cost"] is not None for route in evaluated.values()):
+        cost = sum(route["cost"] for route in evaluated.values())
+        if cost > scenario["budget"]:
+            report(
+                "over_budget", f"cost {cost} exceeds budget {scenario['budget']}",
+                actual=cost, budget=scenario["budget"],
+            )
+    assignments = {stop: tags[0] for stop, tags in coverage.items()}
+    if violations:
+        result = {"error": violations[0]["message"], "violations": violations}
+        if not missing and not duplicate and routes.keys() == worker_ids:
+            result["assignments"] = assignments
+        return result
+
     return {
         "assignments": assignments,
         "cost": cost,
@@ -169,40 +223,63 @@ def score_case(instance, scenario, item):
 
 def inspect(instance, scenarios, answer, optimum):
     if not isinstance(answer, dict) or set(answer) != set(scenarios):
-        return {"status": "invalid", "error": "Expected both scenarios"}
+        provided = set(answer) if isinstance(answer, dict) else set()
+        return {
+            "status": "invalid",
+            "error": "Expected exactly one plan per scenario",
+            "missing_scenarios": sorted(scenarios.keys() - provided),
+            "unexpected_scenarios": sorted(provided - scenarios.keys()),
+        }
     plans = {
         case: score_case(instance, scenario, answer[case]) for case, scenario in scenarios.items()
     }
-    if any("error" in plan for plan in plans.values()):
-        return {"status": "infeasible", "scenarios": plans}
-    assignment = next(iter(plans.values()))["assignments"]
-    conflicting = sorted({
-        stop
-        for plan in plans.values()
-        for stop, worker in plan["assignments"].items()
-        if assignment[stop] != worker
-    })
-    if conflicting:
-        return {"status": "infeasible", "reassigned_visits": conflicting, "scenarios": plans}
+    complete_assignments = [plan["assignments"] for plan in plans.values() if "assignments" in plan]
+    conflicting = []
+    if complete_assignments:
+        baseline = complete_assignments[0]
+        conflicting = sorted({
+            stop
+            for assignment in complete_assignments[1:]
+            for stop, worker in assignment.items()
+            if baseline[stop] != worker
+        })
+    if conflicting or any("error" in plan for plan in plans.values()):
+        verdict = {"status": "infeasible", "scenarios": plans}
+        if conflicting:
+            verdict["reassigned_visits"] = conflicting
+        return verdict
     result = combined_score(plans)
-    return {"status": "optimal" if result == optimum else "feasible_suboptimal", "objective": result, "scenarios": plans}
+    if optimum is None:
+        status = "feasible"
+    else:
+        status = "optimal" if result == optimum else "feasible_suboptimal"
+    return {"status": status, "objective": result, "scenarios": plans}
 
 
 def main():
     parser = argparse.ArgumentParser(description="Solve or verify the continuity case.")
     parser.add_argument("--instance", type=Path, default=DATA)
-    parser.add_argument("--check", type=Path)
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--check", type=Path, help="Compare candidate JSON against the exact optimum.")
+    modes.add_argument("--diagnose", type=Path, help="Report feasibility violations without solving the instance.")
     args = parser.parse_args()
     instance = json.loads(args.instance.read_text(encoding="utf-8"))
     scenarios = {name: scenario_config(s) for name, s in instance["scenarios"].items()}
-    reference = optimize(instance, scenarios)
-    if not args.check:
-        print(json.dumps(reference, indent=2))
+    candidate_path = args.check or args.diagnose
+    if candidate_path is None:
+        print(json.dumps(optimize(instance, scenarios), indent=2))
         return 0
     try:
-        candidate = json.loads(args.check.read_text(encoding="utf-8"))
+        candidate = json.loads(candidate_path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         parser.error(f"Cannot read complete candidate JSON: {exc}")
+
+    if args.diagnose:
+        result = inspect(instance, scenarios, candidate, None)
+        print(json.dumps(result, indent=2))
+        return int(result["status"] != "feasible")
+
+    reference = optimize(instance, scenarios)
     result = inspect(instance, scenarios, candidate, reference["optimal_objective"])
     print(json.dumps({"reference": reference, "candidate": result}, indent=2))
     return int(result["status"] != "optimal")

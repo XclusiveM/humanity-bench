@@ -28,6 +28,18 @@ To reproduce the rejected candidate, run this check. It exits with status 1.
 python3 route-planning/continuity.py --instance route-planning/full-shift-instance.json --check route-planning/full-shift-grok-fast.json
 ```
 
+## Diagnose a candidate without solving the instance
+
+```sh
+python3 route-planning/continuity.py --instance route-planning/full-shift-instance.json --diagnose route-planning/full-shift-grok-fast.json
+```
+
+The checker reports the independently verifiable violations it finds. It can flag missing visits and late handoffs on the same plan. Each finding has a code and supporting facts such as a worker, a stop, actual time, or deadline. When a road is closed, later timing on that route is unavailable, though the checker still inspects assignments and other road closures.
+
+A feasible candidate exits with status 0. A rejected candidate exits with status 1. This mode checks feasibility and reports the candidate objective when feasible. Use `--check` to compare a feasible objective with the exact reference.
+
+[JSON diagnostics for the recorded Grok Fast answer](full-shift-diagnostics.json)
+
 The dispatch verifier enumerates the feasible visit orders and compares disjoint assignments. The continuity verifier shares the same travel and appointment checks. For each handoff slot it prunes a partial route only when another partial route has the same visited set, current location, and handoff state, while arriving no later and costing no more. It optimizes each common home-to-worker assignment across the scenarios, then compares their joint objectives.
 
 The [full-shift reference](full-shift-reference.json) records the optimum, one optimal set of schedules, and 44 feasible common assignments. The same objective was reproduced with dominance pruning disabled.

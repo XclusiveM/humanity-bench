@@ -13,38 +13,69 @@ def travel(instance, scenario, origin, destination):
     return instance["travel_minutes"][origin][destination]
 
 
-def route_record(instance, scenario, worker, order):
+def route_record(instance, scenario, worker, order, *, diagnose=False):
     now = scenario["start"][worker["id"]]
     travel_minutes = 0
     position = "DEPOT"
     starts = []
+    violations = []
+
+    def report(code, message, **facts):
+        violations.append({"code": code, "message": message, **facts})
+        return not diagnose
+
     for stop in order:
         visit = instance["visits"][stop]
-        if not set(visit["needs"]).issubset(worker["skills"]):
-            return {"error": f"{stop} requires skills the worker lacks"}
+        missing_skills = sorted(set(visit["needs"]).difference(worker["skills"]))
+        if missing_skills:
+            message = f"{stop} requires skills the worker lacks"
+            if report("missing_skills", message, stop=stop, missing_skills=missing_skills):
+                return {"error": message}
         leg = travel(instance, scenario, position, stop)
         if leg is None:
-            return {"error": f"road {position} to {stop} is closed"}
-        now = max(now + leg, visit["earliest_start"])
-        if now > visit["latest_start"]:
-            return {"error": f"{stop} starts at {now}, after {visit['latest_start']}"}
-        starts.append(now)
-        now += visit["service"]
+            message = f"road {position} to {stop} is closed"
+            if report("blocked_road", message, origin=position, destination=stop):
+                return {"error": message}
+            now = None
+        elif now is not None:
+            travel_minutes += leg
+            start = max(now + leg, visit["earliest_start"])
+            latest = visit["latest_start"]
+            if start > latest:
+                message = f"{stop} starts at {start}, after {latest}"
+                if report(
+                    "late_start", message, stop=stop, actual=start, latest=latest,
+                    minutes_late=start - latest,
+                ):
+                    return {"error": message}
+            starts.append(start)
+            now = start + visit["service"]
         position = stop
-        travel_minutes += leg
+
     leg = travel(instance, scenario, position, "DEPOT")
     if leg is None:
-        return {"error": f"road {position} to DEPOT is closed"}
-    now += leg
-    travel_minutes += leg
-    if now > instance["return_by"]:
-        return {"error": f"returns at {now}, after {instance['return_by']}"}
-    return {
+        message = f"road {position} to DEPOT is closed"
+        if report("blocked_road", message, origin=position, destination="DEPOT"):
+            return {"error": message}
+        now = None
+    elif now is not None:
+        now += leg
+        travel_minutes += leg
+        latest = instance["return_by"]
+        if now > latest:
+            message = f"returns at {now}, after {latest}"
+            if report("late_return", message, actual=now, latest=latest, minutes_late=now - latest):
+                return {"error": message}
+
+    record = {
         "order": list(order),
         "starts": starts,
         "return": now,
-        "cost": travel_minutes * worker["credits_per_travel_minute"],
+        "cost": travel_minutes * worker["credits_per_travel_minute"] if now is not None else None,
     }
+    if violations:
+        record.update(error=violations[0]["message"], violations=violations)
+    return record
 
 
 def score(record):

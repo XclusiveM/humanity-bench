@@ -6,7 +6,7 @@ I maintain Humanity Bench, an open evaluation suite for AI plans that need to sa
 
 - The public repository contains the exact prompts, captured Grok Fast answers, scenario inputs, a local verifier, and an exact reference solver.
 - Grok Fast reached the verified optimum on the 12- and 15-visit dispatch cases. On the 24-visit case, the first attempt was interrupted by a capacity message. The retry completed, but all three schedules missed two homes and assigned a handoff earlier than a worker could arrive.
-- The reference solver found a feasible optimum. A reviewer can reproduce the failed check locally from the committed candidate.
+- The reference solver found a feasible optimum. A separate feasibility checker reads the committed candidate and emits structured violations without running a solver or model. The Fast answer yields 19 findings across three schedules. [Machine-readable diagnostics](route-planning/full-shift-diagnostics.json)
 
 [Full-shift case and reproduction commands](route-planning/README.md)
 

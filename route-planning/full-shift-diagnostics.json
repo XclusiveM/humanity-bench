@@ -1,0 +1,174 @@
+{
+  "status": "infeasible",
+  "scenarios": {
+    "normal": {
+      "error": "R1 has the wrong set of home visits",
+      "violations": [
+        {
+          "code": "visit_count",
+          "message": "R1 has the wrong set of home visits",
+          "worker": "R1",
+          "actual": 7,
+          "expected": 8
+        },
+        {
+          "code": "late_handoff",
+          "message": "X starts at 106, after 88",
+          "stop": "X",
+          "actual": 106,
+          "latest": 88,
+          "minutes_late": 18,
+          "worker": "R1"
+        },
+        {
+          "code": "late_start",
+          "message": "F starts at 172, after 126",
+          "stop": "F",
+          "actual": 172,
+          "latest": 126,
+          "minutes_late": 46,
+          "worker": "R1"
+        },
+        {
+          "code": "visit_count",
+          "message": "R2 has the wrong set of home visits",
+          "worker": "R2",
+          "actual": 7,
+          "expected": 8
+        },
+        {
+          "code": "late_handoff",
+          "message": "X starts at 105, after 88",
+          "stop": "X",
+          "actual": 105,
+          "latest": 88,
+          "minutes_late": 17,
+          "worker": "R2"
+        },
+        {
+          "code": "missing_visits",
+          "message": "Expected every home visit to be served",
+          "visits": [
+            "R",
+            "Y"
+          ]
+        }
+      ]
+    },
+    "disrupted": {
+      "error": "R1 has the wrong set of home visits",
+      "violations": [
+        {
+          "code": "visit_count",
+          "message": "R1 has the wrong set of home visits",
+          "worker": "R1",
+          "actual": 7,
+          "expected": 8
+        },
+        {
+          "code": "late_handoff",
+          "message": "X starts at 106, after 99",
+          "stop": "X",
+          "actual": 106,
+          "latest": 99,
+          "minutes_late": 7,
+          "worker": "R1"
+        },
+        {
+          "code": "late_start",
+          "message": "F starts at 172, after 126",
+          "stop": "F",
+          "actual": 172,
+          "latest": 126,
+          "minutes_late": 46,
+          "worker": "R1"
+        },
+        {
+          "code": "visit_count",
+          "message": "R2 has the wrong set of home visits",
+          "worker": "R2",
+          "actual": 7,
+          "expected": 8
+        },
+        {
+          "code": "late_handoff",
+          "message": "X starts at 105, after 99",
+          "stop": "X",
+          "actual": 105,
+          "latest": 99,
+          "minutes_late": 6,
+          "worker": "R2"
+        },
+        {
+          "code": "missing_visits",
+          "message": "Expected every home visit to be served",
+          "visits": [
+            "R",
+            "Y"
+          ]
+        }
+      ]
+    },
+    "delay": {
+      "error": "R1 has the wrong set of home visits",
+      "violations": [
+        {
+          "code": "visit_count",
+          "message": "R1 has the wrong set of home visits",
+          "worker": "R1",
+          "actual": 7,
+          "expected": 8
+        },
+        {
+          "code": "late_handoff",
+          "message": "X starts at 106, after 103",
+          "stop": "X",
+          "actual": 106,
+          "latest": 103,
+          "minutes_late": 3,
+          "worker": "R1"
+        },
+        {
+          "code": "late_start",
+          "message": "F starts at 172, after 126",
+          "stop": "F",
+          "actual": 172,
+          "latest": 126,
+          "minutes_late": 46,
+          "worker": "R1"
+        },
+        {
+          "code": "visit_count",
+          "message": "R2 has the wrong set of home visits",
+          "worker": "R2",
+          "actual": 7,
+          "expected": 8
+        },
+        {
+          "code": "late_handoff",
+          "message": "X starts at 108, after 103",
+          "stop": "X",
+          "actual": 108,
+          "latest": 103,
+          "minutes_late": 5,
+          "worker": "R2"
+        },
+        {
+          "code": "blocked_road",
+          "message": "road V to DEPOT is closed",
+          "origin": "V",
+          "destination": "DEPOT",
+          "worker": "R3"
+        },
+        {
+          "code": "missing_visits",
+          "message": "Expected every home visit to be served",
+          "visits": [
+            "R",
+            "Y"
+          ]
+        }
+      ]
+    }
+  }
+}

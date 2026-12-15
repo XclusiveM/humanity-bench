@@ -32,6 +32,14 @@ python3 route-planning/continuity.py --instance route-planning/full-shift-instan
 
 The check prints the reference and the candidate verdict. It exits with status 1 because the candidate is infeasible.
 
+For a quick feasibility review, use `--diagnose`. It produces a JSON list of independently checkable violations without running the optimization search.
+
+```sh
+python3 route-planning/continuity.py --instance route-planning/full-shift-instance.json --diagnose route-planning/full-shift-grok-fast.json
+```
+
+The recorded answer yields 19 findings across three schedules, including missing homes, late handoffs, late service, and a closed road. [Machine-readable report](route-planning/full-shift-diagnostics.json)
+
 ## Earlier web-chat comparisons
 
 Grok Fast and ChatGPT GPT-6.2 Medium both scored **10/10** on the starter cases and **6/6** on the follow-up cases. Each model saw the same prompt and had one attempt per round in a fresh chat. Both passed the starter set's two paired checks, where changing one fact changes the expected decision. Results describe these fixtures and chat modes.
@@ -54,6 +62,7 @@ python3 bench.py score --cases challenge-cases.json --answers results/2026-12-16
 python3 bench.py first-option
 python3 bench.py rules
 python3 -m unittest -v
+python3 -m unittest discover -s route-planning -v
 ```
 
 The first-option baseline scores 2/10. The rule reference scores 10/10 and has access to the explicit rules. Both run locally without an API key.
