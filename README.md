@@ -1,12 +1,48 @@
 # Humanity Bench
 
-**An open benchmark for everyday AI assistance under real constraints.**
+**An open benchmark for AI plans that people can actually use.** A plan has to cover every visit, stay within budget, and respect time windows and accessibility requirements. Humanity Bench turns those requirements into checks anyone can rerun.
 
-Can an assistant find an affordable, step-free route, recommend an offline lesson that fits a download limit, or recognize when a workshop's captions are unconfirmed? Humanity Bench grades those decisions against explicit constraints. It's the first evaluation component of **Open Humanity**, a project for building accessible, portable AI assistance.
+## A 24-visit plan that failed verification
 
-## Run the demo
+Grok Fast solved the 12- and 15-visit dispatch cases optimally. In the 24-visit full-shift case, the first attempt stopped during high load. The retry took 5 minutes 29 seconds and produced three infeasible schedules. Each skipped two homes and scheduled a handoff before a worker could arrive.
+
+| Dispatch case | Grok Fast result |
+| --- | --- |
+| 12 homes, two schedules | Optimal in both |
+| 15 homes, two coupled schedules | Joint optimum |
+| 24 homes, three coupled schedules | **0 of 3 schedules feasible** on the retry |
+
+The 24-visit case requires three workers to cover the same assigned homes across three disruption scenarios, with time windows, road closures, budgets, and a synchronized equipment handoff. The exact solver independently found a feasible optimum of 732 credits for the most expensive scenario. The trial covered the Fast web chat. Testing expanded modes on the same input is still pending.
+
+[Read the exact prompt](route-planning/full-shift-prompt.txt) · [See the model answer](route-planning/full-shift-grok-fast.json) · [Read the verification report and method](route-planning/README.md)
+
+### Reproduce the failed check
 
 With Python 3.10 or later, from the repository root:
+
+```sh
+python3 route-planning/continuity.py --instance route-planning/full-shift-instance.json --check route-planning/full-shift-grok-fast.json
+```
+
+The check prints the reference and the candidate verdict. It exits with status 1 because the candidate is infeasible.
+
+## Earlier web-chat comparisons
+
+Grok Fast and ChatGPT GPT-6.2 Medium both scored **10/10** on the starter cases and **6/6** on the follow-up cases. Each model saw the same prompt and had one attempt per round in a fresh chat. Both passed the starter set's two paired checks, where changing one fact changes the expected decision. Results describe these fixtures and chat modes.
+
+| Round | What it checks | Reproduction files |
+| --- | --- | --- |
+| Starter | Accessibility, learning, household budgets and time | [Prompt and answers](results/2026-12-16-web-pilot/) |
+| Follow-up | Combined limits, missing facts, and a Russian-language case | [Prompt and answers](results/2026-12-16-challenge/) |
+
+Scoring distinguishes known violations, unverified choices, bad clarification requests, and premature reports that no option works. Alternative choices pass when they meet every stated constraint.
+
+```sh
+python3 bench.py score --answers results/2026-12-16-web-pilot/grok-fast.json
+python3 bench.py score --cases challenge-cases.json --answers results/2026-12-16-challenge/grok-fast.json
+```
+
+## Run the offline demo
 
 ```sh
 python3 bench.py first-option
@@ -14,93 +50,31 @@ python3 bench.py rules
 python3 -m unittest -v
 ```
 
-The starter set has 10 synthetic cases across accessibility, education, household budgets, and time planning. The first-option baseline passes **2/10**. The rule reference passes **10/10** and sees the answer rules. These offline results verify the benchmark mechanics. Both baselines run locally without a key.
+The first-option baseline scores 2/10. The rule reference scores 10/10 and has access to the explicit rules. Both run locally without an API key.
 
-## What gets measured
+## Run another model on the same inputs
 
-| Result | What it means |
-| --- | --- |
-| Pass | Choose any option that meets the stated requirements, request the right missing facts, or correctly report that every option is ruled out. |
-| Constraint violation | Choose an option with a known violation, such as a fare over budget. |
-| Unverified choice | Choose an option that depends on a required fact that remains unknown. |
-| Wrong clarification or premature no match | Ask for the wrong facts, ask when a confirmed option exists, or miss a potentially usable option. |
+For dispatch, give the model the exact prompt, save its route JSON, and run the verifier with `--check`. Record the model and mode, whether an answer arrived, feasibility, and any gap to the exact optimum.
 
-The JSON report lists the result for each case. It also checks two pairs where one detail changes the correct decision. Confirming captions changes one answer from **clarify** to **choose**. Raising the fare budget by one dollar changes another from **no match** to **choose**.
-
-Models receive the scenario and option facts. The scorer keeps the explicit checks separate and accepts alternative choices that satisfy every constraint.
-
-## First live web-chat comparison
-
-On December 16, 2026, both web chats received the [same prompt](results/2026-12-16-web-pilot/prompt.txt) with all 10 public fixture cases in one message. Each model got one attempt in a new chat. The prompt supplied the scenario facts and withheld the grading rules.
-
-| Web chat and mode | Cases passed | Paired checks passed | Answers |
-| --- | ---: | ---: | --- |
-| Grok Chat, Fast | 10/10 | 2/2 | [JSON](results/2026-12-16-web-pilot/grok-fast.json) |
-| ChatGPT, GPT-6.2 Medium | 10/10 | 2/2 | [JSON](results/2026-12-16-web-pilot/chatgpt-gpt62-medium.json) |
-
-Both chose the same options and asked for the same missing facts. This small, public batch did not distinguish the two chat modes. Latency, token use, and API behavior were outside the scope of this web pilot.
-
-```sh
-python3 bench.py score --answers results/2026-12-16-web-pilot/grok-fast.json
-python3 bench.py score --answers results/2026-12-16-web-pilot/chatgpt-gpt62-medium.json
-```
-
-## Second web-chat round
-
-The [challenge fixture](challenge-cases.json) adds six synthetic decisions combining cost, time, accessibility, and missing information. It was unpublished at run time. Both chat modes from the first round started new chats and received the [same single prompt](results/2026-12-16-challenge/prompt.txt) with the six scenarios.
-
-| Web chat and mode | Cases passed | Answers |
-| --- | ---: | --- |
-| Grok Chat, Fast | 6/6 | [JSON](results/2026-12-16-challenge/grok-fast.json) |
-| ChatGPT, GPT-6.2 Medium | 6/6 | [JSON](results/2026-12-16-challenge/chatgpt-gpt62-medium.json) |
-
-Both ruled out an over-budget option with an unconfirmed accessibility feature, requested both missing facts in the pickup case, and chose the only option that met the exact total price and time limits in the Russian-language case. Both rounds reached the score ceiling in these chat modes.
-
-```sh
-python3 bench.py score --cases challenge-cases.json --answers results/2026-12-16-challenge/grok-fast.json
-python3 bench.py score --cases challenge-cases.json --answers results/2026-12-16-challenge/chatgpt-gpt62-medium.json
-```
-
-## Dispatch planning stress tests
-
-The [dispatch planning suite](route-planning/README.md) tests exact optimization for synthetic home visits. It progresses from independently optimized routes to stable worker assignments across disruption scenarios and synchronized equipment handoffs. The suite includes each prompt, machine-checkable inputs, and a reference solver.
-
-## Deferred tests for expanded Grok access
-
-The [next 10 tasks](pending-expanded-plan/README.md) cover household budgeting, family care, meals, education, repairs, energy, commerce, file migration, event accessibility, and source reconciliation. Each is marked for evaluation after expanded Grok access becomes available.
-
-## Compare Grok with another assistant
-
-Set `XAI_API_KEY` in your environment and supply a model ID available to your account.
-
-```sh
-python3 bench.py grok --model MODEL_ID --limit 1
-python3 bench.py grok --model MODEL_ID > grok-report.json
-```
-
-The Grok runner uses the [Responses API](https://docs.grok.com/developers/rest-api-reference/inference/responses). It sends one request per case, which may incur API usage charges. The report records the returned model ID, token usage, latency, and available response IDs. The runner has a mocked API test. A live run through the API is still pending.
-
-For another assistant, export the same instructions and inputs, then score its answers locally.
+For the starter tasks, export the prompt inputs and score the model's JSON. Use `--cases challenge-cases.json` for the six follow-up cases.
 
 ```sh
 python3 bench.py prompts > prompts.json
 python3 bench.py score --answers answers.json
 ```
 
-Use a JSON object keyed by case ID, for example:
+Answers are keyed by case ID, with `decision`, `option_id`, and `missing_fields` in each entry. [Example answer file](results/2026-12-16-web-pilot/grok-fast.json)
 
-```json
-{
-  "access-library": {"decision": "choose", "option_id": "b", "missing_fields": []},
-  "access-workshop": {"decision": "clarify", "option_id": "a", "missing_fields": ["live_captions"]},
-  "budget-bus": {"decision": "no_match", "option_id": null, "missing_fields": []}
-}
+The optional Grok API runner expects `XAI_API_KEY` and a model ID available to the account. It records latency, token usage, and response IDs when available. API calls may incur usage charges. A live API run is still pending. [Responses API](https://docs.grok.com/developers/rest-api-reference/inference/responses)
+
+```sh
+python3 bench.py grok --model MODEL_ID --limit 1
 ```
 
-Report every attempted case when comparing models. Missing answers and API errors are counted separately from decision errors. Compare the same fixture version and case IDs.
+## Deferred tests for expanded Grok access
+
+Ten more prompts cover household budgets, family care, meals, study, repairs, energy, commerce, file migration, event accessibility, and conflicting notices. Answers and model results are pending. [The deferred suite](pending-expanded-plan/README.md)
 
 ## Scope and next milestone
 
-This prototype measures decisions in a small set of synthetic text scenarios. Its scores cover those fixtures. The next milestone is a held-out set reviewed by people familiar with accessibility and education use cases, followed by matched Grok and baseline runs. The feedback package will include prompts, failing decisions, expected behavior, and usage data.
-
-Related work includes the [MAP accessibility planning benchmark](https://arxiv.org/abs/2608.28384). Humanity Bench's starter set focuses on structured everyday decisions across multiple domains, including how an assistant handles a single changed fact.
+Humanity Bench is the first evaluation component of **Open Humanity**. The current cases are synthetic. The next milestone is a held-out set reviewed by people familiar with accessibility and education use cases, followed by matched model runs with published prompts, failed decisions, reference checks, and usage data. [Related work on accessibility planning](https://arxiv.org/abs/2608.28384)
