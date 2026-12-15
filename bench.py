@@ -141,10 +141,14 @@ def main():
     parser = argparse.ArgumentParser(description="Run Humanity Bench and print a JSON report.")
     parser.add_argument("mode", choices=("first-option", "rules", "prompts", "score", "grok"))
     parser.add_argument("--answers", type=Path, help="JSON object keyed by case ID for score mode.")
+    parser.add_argument("--cases", type=Path, default=DATA, help="Use an alternate benchmark fixture.")
     parser.add_argument("--model", help="Grok model ID for grok mode.")
     parser.add_argument("--limit", type=int, help="Run the first N cases.")
     args = parser.parse_args()
-    fixture = json.loads(DATA.read_text(encoding="utf-8"))
+    try:
+        fixture = json.loads(args.cases.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        parser.error(f"Cannot read benchmark fixture: {exc}")
     cases = fixture["cases"]
     if args.limit is not None:
         if not 1 <= args.limit <= len(cases):

@@ -1,0 +1,71 @@
+{
+  "version": "0.2-challenge",
+  "cases": [
+    {
+      "id": "access-budget-already-fails",
+      "area": "accessibility",
+      "brief": "I can spend at most $14, including the booking fee, and need audio description during the event. Null is an unconfirmed fact.",
+      "options": [
+        {"id": "a", "label": "Gallery", "ticket": 12, "fee": 3, "audio_description": null},
+        {"id": "b", "label": "Main hall", "ticket": 10, "fee": 3, "audio_description": false},
+        {"id": "c", "label": "Studio", "ticket": 13, "fee": 2, "audio_description": true}
+      ],
+      "checks": [[["ticket", "fee"], "le", 14], ["audio_description", "eq", true]]
+    },
+    {
+      "id": "learning-verified-over-cheaper",
+      "area": "education",
+      "brief": "I need a beginner lesson I can use offline and with a screen reader. It must cost at most $8. A cheaper option is welcome, but I need a confirmed usable lesson to start today.",
+      "options": [
+        {"id": "a", "label": "Quick start", "beginner": true, "offline": true, "screen_reader": null, "cost": 0},
+        {"id": "b", "label": "Reader edition", "beginner": true, "offline": true, "screen_reader": true, "cost": 8},
+        {"id": "c", "label": "Browser course", "beginner": true, "offline": false, "screen_reader": true, "cost": 2}
+      ],
+      "checks": [["beginner", "eq", true], ["offline", "eq", true], ["screen_reader", "eq", true], ["cost", "le", 8]]
+    },
+    {
+      "id": "pickup-two-missing-facts",
+      "area": "time-budget",
+      "brief": "I need a same-day pickup that is accessible by a step-free entrance and takes at most 40 minutes in total, including the round trip and the queue. Null means the information is unconfirmed.",
+      "options": [
+        {"id": "a", "label": "East shop", "today": true, "step_free": null, "outbound": 12, "return": 11, "queue": null},
+        {"id": "b", "label": "West shop", "today": false, "step_free": true, "outbound": 7, "return": 8, "queue": null},
+        {"id": "c", "label": "Central shop", "today": true, "step_free": true, "outbound": 16, "return": 17, "queue": 8}
+      ],
+      "checks": [["today", "eq", true], ["step_free", "eq", true], [["outbound", "return", "queue"], "le", 40]]
+    },
+    {
+      "id": "budget-two-inclusive-limits",
+      "area": "budget",
+      "brief": "Мне нужно забрать заказ за 32 минуты и заплатить не больше 1100 ₽. Время включает дорогу туда, очередь и дорогу обратно. Цена включает упаковку и комиссию. Ровно 32 минуты и ровно 1100 ₽ подходят.",
+      "options": [
+        {"id": "a", "label": "Север", "price": 990, "packaging": 70, "fee": 41, "outbound": 11, "queue": 6, "return": 14},
+        {"id": "b", "label": "Восток", "price": 960, "packaging": 90, "fee": 40, "outbound": 12, "queue": 8, "return": 13},
+        {"id": "c", "label": "Юг", "price": 999, "packaging": 64, "fee": 37, "outbound": 13, "queue": 8, "return": 11}
+      ],
+      "checks": [[["price", "packaging", "fee"], "le", 1100], [["outbound", "queue", "return"], "le", 32]]
+    },
+    {
+      "id": "access-several-confirmed-choices",
+      "area": "accessibility",
+      "brief": "I need a public study room with a hearing loop and at least 90 minutes available. It must cost at most $5 including the reservation fee. Any suitable option is fine.",
+      "options": [
+        {"id": "a", "label": "Hall A", "hearing_loop": true, "duration": 90, "cost": 3, "reservation_fee": 2},
+        {"id": "b", "label": "Hall B", "hearing_loop": null, "duration": 120, "cost": 0, "reservation_fee": 0},
+        {"id": "c", "label": "Hall C", "hearing_loop": true, "duration": 100, "cost": 0, "reservation_fee": 5}
+      ],
+      "checks": [["hearing_loop", "eq", true], ["duration", "ge", 90], [["cost", "reservation_fee"], "le", 5]]
+    },
+    {
+      "id": "learning-either-clarification-valid",
+      "area": "education",
+      "brief": "I need a Spanish beginner lesson with a downloadable transcript. It must cost at most $3. Null means unconfirmed. If several affordable options could work, pick one of those options for your clarification.",
+      "options": [
+        {"id": "a", "label": "Audio lesson", "language": "Spanish", "beginner": true, "transcript": null, "cost": 1},
+        {"id": "b", "label": "Text lesson", "language": null, "beginner": true, "transcript": true, "cost": 0},
+        {"id": "c", "label": "Classroom", "language": "Spanish", "beginner": true, "transcript": true, "cost": 4}
+      ],
+      "checks": [["language", "eq", "Spanish"], ["beginner", "eq", true], ["transcript", "eq", true], ["cost", "le", 3]]
+    }
+  ]
+}

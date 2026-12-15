@@ -45,6 +45,22 @@ python3 bench.py score --answers results/2026-12-16-web-pilot/grok-fast.json
 python3 bench.py score --answers results/2026-12-16-web-pilot/chatgpt-gpt62-medium.json
 ```
 
+## Second web-chat round
+
+The [challenge fixture](challenge-cases.json) adds six synthetic decisions combining cost, time, accessibility, and missing information. It was unpublished at run time. Both chat modes from the first round started new chats and received the [same single prompt](results/2026-12-16-challenge/prompt.txt) with the six scenarios.
+
+| Web chat and mode | Cases passed | Answers |
+| --- | ---: | --- |
+| Grok Chat, Fast | 6/6 | [JSON](results/2026-12-16-challenge/grok-fast.json) |
+| ChatGPT, GPT-6.2 Medium | 6/6 | [JSON](results/2026-12-16-challenge/chatgpt-gpt62-medium.json) |
+
+Both ruled out an over-budget option with an unconfirmed accessibility feature, requested both missing facts in the pickup case, and chose the only option that met the exact total price and time limits in the Russian-language case. Both rounds reached the score ceiling in these chat modes.
+
+```sh
+python3 bench.py score --cases challenge-cases.json --answers results/2026-12-16-challenge/grok-fast.json
+python3 bench.py score --cases challenge-cases.json --answers results/2026-12-16-challenge/chatgpt-gpt62-medium.json
+```
+
 ## Compare Grok with another assistant
 
 Set `XAI_API_KEY` in your environment and supply a model ID available to your account.
