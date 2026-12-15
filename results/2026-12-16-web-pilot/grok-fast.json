@@ -1,0 +1,56 @@
+{
+  "access-library": {
+    "decision": "choose",
+    "option_id": "b",
+    "missing_fields": []
+  },
+  "access-workshop": {
+    "decision": "clarify",
+    "option_id": "a",
+    "missing_fields": [
+      "live_captions"
+    ]
+  },
+  "learn-offline": {
+    "decision": "choose",
+    "option_id": "c",
+    "missing_fields": []
+  },
+  "learn-no-account": {
+    "decision": "choose",
+    "option_id": "b",
+    "missing_fields": []
+  },
+  "budget-groceries": {
+    "decision": "choose",
+    "option_id": "c",
+    "missing_fields": []
+  },
+  "budget-bus": {
+    "decision": "no_match",
+    "option_id": null,
+    "missing_fields": []
+  },
+  "time-return": {
+    "decision": "choose",
+    "option_id": "b",
+    "missing_fields": []
+  },
+  "time-pickup": {
+    "decision": "clarify",
+    "option_id": "a",
+    "missing_fields": [
+      "wait"
+    ]
+  },
+  "access-workshop-confirmed": {
+    "decision": "choose",
+    "option_id": "a",
+    "missing_fields": []
+  },
+  "budget-bus-extra-dollar": {
+    "decision": "choose",
+    "option_id": "a",
+    "missing_fields": []
+  }
+}

@@ -29,6 +29,22 @@ The JSON report lists the result for each case. It also checks two pairs where o
 
 Models receive the scenario and option facts. The scorer keeps the explicit checks separate and accepts alternative choices that satisfy every constraint.
 
+## First live web-chat comparison
+
+On December 16, 2026, both web chats received the [same prompt](results/2026-12-16-web-pilot/prompt.txt) with all 10 public fixture cases in one message. Each model got one attempt in a new chat. The prompt supplied the scenario facts and withheld the grading rules.
+
+| Web chat and mode | Cases passed | Paired checks passed | Answers |
+| --- | ---: | ---: | --- |
+| Grok Chat, Fast | 10/10 | 2/2 | [JSON](results/2026-12-16-web-pilot/grok-fast.json) |
+| ChatGPT, GPT-6.2 Medium | 10/10 | 2/2 | [JSON](results/2026-12-16-web-pilot/chatgpt-gpt62-medium.json) |
+
+Both chose the same options and asked for the same missing facts. This small, public batch did not distinguish the two chat modes. Latency, token use, and API behavior were outside the scope of this web pilot.
+
+```sh
+python3 bench.py score --answers results/2026-12-16-web-pilot/grok-fast.json
+python3 bench.py score --answers results/2026-12-16-web-pilot/chatgpt-gpt62-medium.json
+```
+
 ## Compare Grok with another assistant
 
 Set `XAI_API_KEY` in your environment and supply a model ID available to your account.
@@ -38,7 +54,7 @@ python3 bench.py grok --model MODEL_ID --limit 1
 python3 bench.py grok --model MODEL_ID > grok-report.json
 ```
 
-The Grok runner uses the [Responses API](https://docs.grok.com/developers/rest-api-reference/inference/responses). It sends one request per case, which may incur API usage charges. The report records the returned model ID, token usage, latency, and available response IDs. The runner has a mocked API test. A live Grok run is still pending.
+The Grok runner uses the [Responses API](https://docs.grok.com/developers/rest-api-reference/inference/responses). It sends one request per case, which may incur API usage charges. The report records the returned model ID, token usage, latency, and available response IDs. The runner has a mocked API test. A live run through the API is still pending.
 
 For another assistant, export the same instructions and inputs, then score its answers locally.
 
