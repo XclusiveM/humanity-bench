@@ -2,6 +2,12 @@
 
 **An open benchmark for AI plans that people can actually use.** A plan has to cover every visit, stay within budget, and respect time windows and accessibility requirements. Humanity Bench turns those requirements into checks anyone can rerun.
 
+## For the Grok for Builders team
+
+I would use **Grok Ultra** to compare Fast with a higher-reasoning Grok mode on an existing, independently scored dispatch workload. Its hardest case asks the assistant to cover 24 home visits across three operating scenarios while preserving worker assignments and synchronizing an equipment handoff.
+
+I plan to publish a matched comparison and share compact failure reports with the Grok team. Each report would include the exact prompt, the response, the violated constraint, and a verifier command an engineer can rerun. [Proposed Builders pilot and deliverables](GROK-BUILDERS.md)
+
 ## A 24-visit plan that failed verification
 
 Grok Fast solved the 12- and 15-visit dispatch cases optimally. In the 24-visit full-shift case, the first attempt stopped during high load. The retry took 5 minutes 29 seconds and produced three infeasible schedules. Each skipped two homes and scheduled a handoff before a worker could arrive.
