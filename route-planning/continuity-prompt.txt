@@ -1,0 +1,47 @@
+Solve this continuity planning task for a home-visit dispatch team. You may use any tools available to you. Both scenarios must visit every home A through O exactly once, with five homes per worker. Each home must have the SAME assigned worker in both scenarios; route orders may change. In each scenario R1 and R2 must also both stop once at X for an equipment handoff. R3 never stops at X. R1 and R2 must both start the 8-minute handoff at the same chosen time from that scenario's allowed slots. X does not count as a home. A route starts and returns at DEPOT. Start no earlier than the worker release, return by minute 220, and satisfy every home's inclusive start window and required skills. You may wait without cost. For a route and handoff time use the earliest possible service starts. Closed roads are directed. Cost is the sum of travel minutes times that worker's rate, including depot legs and trips to and from X. The cost in each scenario must be within its budget. Optimize the joint pair in lexicographic order: first minimize the worse of the two scenario costs, then their sum, then the latest return of any worker across both scenarios. Output only a JSON object with the keys "normal" and "disrupted". Each value must be an object with "handoff" (the chosen integer time) and "routes" (an object mapping R1, R2, R3 to ordered arrays of home IDs and the X token where required).
+
+Workers (id, skills, travel cost rate):
+R1, step_free+es, 3
+R2, step_free+ru, 2
+R3, es+ru, 1
+
+Homes (id, earliest start, latest start, service minutes, required skills):
+A, 0, 51, 17, none
+B, 0, 56, 16, es
+C, 32, 77, 18, step_free
+D, 5, 47, 24, ru
+E, 26, 88, 17, step_free+ru
+F, 71, 126, 21, none
+G, 65, 113, 14, es
+H, 17, 78, 19, step_free
+I, 96, 141, 16, ru
+J, 38, 89, 20, none
+K, 94, 143, 17, step_free+es
+L, 79, 127, 18, ru
+M, 114, 174, 18, es
+N, 127, 178, 17, step_free
+O, 121, 178, 22, none
+
+Scenarios (release R1/R2/R3; credits budget; allowed handoff times; closed directed roads):
+normal: 0/0/0; 535; 74, 88, 103; none
+disrupted: 0/0/22; 575; 83, 99, 113; A->B, J->I, K->DEPOT, B->C
+
+Travel minutes (rows are origins and columns are destinations):
+origin,DEPOT,A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,X
+DEPOT,0,10,9,11,12,12,18,17,11,13,13,14,10,11,15,14,11
+A,13,0,9,15,14,18,24,23,19,17,11,20,16,15,21,12,17
+B,12,7,0,10,13,17,23,18,14,14,14,19,15,8,20,15,16
+C,9,10,9,0,12,16,22,21,15,17,17,18,14,15,19,18,15
+D,11,12,11,13,0,10,16,17,17,19,19,10,10,17,11,20,11
+E,10,19,14,16,11,0,9,16,16,18,18,9,9,16,10,23,10
+F,14,23,18,20,15,11,0,12,12,14,14,9,13,16,6,19,10
+G,12,21,16,18,19,19,13,0,10,8,12,13,11,14,10,13,8
+H,9,14,13,15,16,16,14,13,0,9,9,14,14,11,11,10,11
+I,16,15,14,18,21,21,19,10,10,0,10,19,19,8,16,7,16
+J,17,12,17,19,22,22,16,15,11,13,0,16,16,11,17,8,17
+K,11,16,15,17,8,10,12,13,13,15,15,0,10,13,7,16,7
+L,8,13,12,10,11,11,17,10,10,16,16,13,0,10,14,17,8
+M,12,11,10,14,17,17,19,14,10,10,10,15,15,0,16,11,12
+N,15,20,19,17,12,14,8,9,9,15,15,6,10,13,0,16,11
+O,17,12,17,23,22,22,20,15,15,9,7,20,20,15,17,0,17
+X,8,17,12,14,15,15,13,10,10,12,12,9,7,10,10,17,0

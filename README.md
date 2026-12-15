@@ -61,6 +61,10 @@ python3 bench.py score --cases challenge-cases.json --answers results/2026-12-16
 python3 bench.py score --cases challenge-cases.json --answers results/2026-12-16-challenge/chatgpt-gpt62-medium.json
 ```
 
+## Dispatch planning stress tests
+
+The [dispatch planning suite](route-planning/README.md) tests exact optimization for synthetic home visits. It progresses from independently optimized routes to stable worker assignments across disruption scenarios and synchronized equipment handoffs. The suite includes each prompt, machine-checkable inputs, and a reference solver.
+
 ## Compare Grok with another assistant
 
 Set `XAI_API_KEY` in your environment and supply a model ID available to your account.

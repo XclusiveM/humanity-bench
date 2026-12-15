@@ -1,0 +1,46 @@
+{
+  "case": "full_shift",
+  "product": "Grok Chat",
+  "mode": "Fast",
+  "attempts": [
+    {
+      "attempt": 1,
+      "status": "service_capacity",
+      "elapsed_display_seconds": 4,
+      "output_present": false,
+      "ui_heading_ru": "Высокая нагрузка",
+      "ui_message_ru": "Повтори попытку позже или перейди на более высокий тариф, чтобы получить приоритетный доступ"
+    },
+    {
+      "attempt": 2,
+      "status": "completed_infeasible",
+      "elapsed_display_seconds": 329,
+      "output_present": true,
+      "homes_covered_per_scenario": 22,
+      "homes_missing": [
+        "R",
+        "Y"
+      ],
+      "candidate": "full-shift-grok-fast.json",
+      "verifier": {
+        "status": "infeasible",
+        "scenarios": {
+          "normal": {
+            "error": "R1 has the wrong set of home visits"
+          },
+          "disrupted": {
+            "error": "R1 has the wrong set of home visits"
+          },
+          "delay": {
+            "error": "R1 has the wrong set of home visits"
+          }
+        }
+      },
+      "additional_handoff_checks": {
+        "normal": "X starts at 106, after 88",
+        "disrupted": "X starts at 106, after 99",
+        "delay": "X starts at 106, after 103"
+      }
+    }
+  ]
+}

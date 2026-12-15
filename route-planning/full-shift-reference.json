@@ -1,0 +1,137 @@
+{
+  "objective": [
+    "highest_scenario_cost",
+    "sum_of_scenario_costs",
+    "latest_return_minute"
+  ],
+  "optimal_objective": [
+    732,
+    2148,
+    319
+  ],
+  "common_assignments": 44,
+  "individual_minima": {
+    "normal": 696,
+    "disrupted": 726,
+    "delay": 708
+  },
+  "plans": {
+    "normal": {
+      "cost": 708,
+      "return": 306,
+      "handoff": 103,
+      "routes": {
+        "R1": [
+          "B",
+          "C",
+          "H",
+          "X",
+          "K",
+          "N",
+          "U",
+          "T",
+          "V"
+        ],
+        "R2": [
+          "D",
+          "E",
+          "F",
+          "X",
+          "I",
+          "O",
+          "R",
+          "S",
+          "W"
+        ],
+        "R3": [
+          "A",
+          "J",
+          "G",
+          "L",
+          "M",
+          "P",
+          "Q",
+          "Y"
+        ]
+      }
+    },
+    "disrupted": {
+      "cost": 732,
+      "return": 315,
+      "handoff": 113,
+      "routes": {
+        "R1": [
+          "B",
+          "H",
+          "C",
+          "X",
+          "K",
+          "N",
+          "U",
+          "T",
+          "V"
+        ],
+        "R2": [
+          "D",
+          "E",
+          "F",
+          "X",
+          "I",
+          "O",
+          "R",
+          "S",
+          "W"
+        ],
+        "R3": [
+          "A",
+          "J",
+          "G",
+          "L",
+          "M",
+          "P",
+          "Q",
+          "Y"
+        ]
+      }
+    },
+    "delay": {
+      "cost": 708,
+      "return": 319,
+      "handoff": 117,
+      "routes": {
+        "R1": [
+          "B",
+          "C",
+          "H",
+          "X",
+          "K",
+          "N",
+          "U",
+          "V",
+          "T"
+        ],
+        "R2": [
+          "D",
+          "E",
+          "F",
+          "X",
+          "I",
+          "O",
+          "R",
+          "S",
+          "W"
+        ],
+        "R3": [
+          "A",
+          "J",
+          "G",
+          "L",
+          "M",
+          "P",
+          "Q",
+          "Y"
+        ]
+      }
+    }
+  }
+}

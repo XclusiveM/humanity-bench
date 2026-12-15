@@ -1,0 +1,40 @@
+Solve this home-visit dispatch case. You may use any tools available to you. Find an optimal plan for each scenario independently, using only the supplied data. Every worker must start at DEPOT at or after their release time, visit exactly four different stops, and return to DEPOT by minute 180. Across the three workers, visit each stop exactly once. A worker must have all the required skills. The start of service must lie inside the visit's inclusive [earliest, latest] window. After service, travel to the next stop. Waiting is permitted and costs nothing. Closed roads are directed; the reverse direction stays open. Travel costs the worker's listed credits per travel minute, including the return leg. Keep total cost within that scenario's budget. Minimize total travel cost, then among minimum-cost plans minimize the last worker's return time. Routes without timestamps will be simulated at their earliest feasible service starts. Output a single complete JSON object with keys "normal" and "disrupted". Each must map "R1", "R2", and "R3" to arrays of exactly four visit letters in visit order. No depot letters, times, or extra fields.
+
+Workers (id, skills, travel cost rate):
+R1, step_free+es, 3
+R2, step_free+ru, 2
+R3, es+ru, 1
+
+Visits (id, earliest start, latest start, service minutes, required skills):
+A, 0, 51, 17, none
+B, 0, 56, 16, es
+C, 32, 77, 18, step_free
+D, 5, 47, 24, ru
+E, 26, 88, 17, step_free+ru
+F, 71, 126, 21, none
+G, 65, 113, 14, es
+H, 17, 78, 19, step_free
+I, 96, 141, 16, ru
+J, 38, 89, 20, none
+K, 94, 143, 17, step_free+es
+L, 79, 127, 18, ru
+
+Scenarios (release R1/R2/R3; credits budget; closed directed roads):
+normal: 0/0/0; 370; none
+disrupted: 0/0/34; 385; A->B, J->I, K->DEPOT
+
+Travel minutes (rows are origins and columns are destinations):
+origin,DEPOT,A,B,C,D,E,F,G,H,I,J,K,L
+DEPOT,0,10,9,11,12,12,18,17,11,13,13,14,10
+A,13,0,9,15,14,18,24,23,19,17,11,20,16
+B,12,7,0,10,13,17,23,18,14,14,14,19,15
+C,9,10,9,0,12,16,22,21,15,17,17,18,14
+D,11,12,11,13,0,10,16,17,17,19,19,10,10
+E,10,19,14,16,11,0,9,16,16,18,18,9,9
+F,14,23,18,20,15,11,0,12,12,14,14,9,13
+G,12,21,16,18,19,19,13,0,10,8,12,13,11
+H,9,14,13,15,16,16,14,13,0,9,9,14,14
+I,16,15,14,18,21,21,19,10,10,0,10,19,19
+J,17,12,17,19,22,22,16,15,11,13,0,16,16
+K,11,16,15,17,8,10,12,13,13,15,15,0,10
+L,8,13,12,10,11,11,17,10,10,16,16,13,0
