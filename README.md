@@ -65,6 +65,10 @@ python3 bench.py score --cases challenge-cases.json --answers results/2026-12-16
 
 The [dispatch planning suite](route-planning/README.md) tests exact optimization for synthetic home visits. It progresses from independently optimized routes to stable worker assignments across disruption scenarios and synchronized equipment handoffs. The suite includes each prompt, machine-checkable inputs, and a reference solver.
 
+## Deferred tests for expanded Grok access
+
+The [next 10 tasks](pending-expanded-plan/README.md) cover household budgeting, family care, meals, education, repairs, energy, commerce, file migration, event accessibility, and source reconciliation. Each is marked for evaluation after expanded Grok access becomes available.
+
 ## Compare Grok with another assistant
 
 Set `XAI_API_KEY` in your environment and supply a model ID available to your account.
