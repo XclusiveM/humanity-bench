@@ -1,0 +1,117 @@
+{
+  "version": "0.1",
+  "cases": [
+    {
+      "id": "access-library",
+      "area": "accessibility",
+      "brief": "I need a step-free trip to the library. My budget is $6 and I have at most 30 minutes. Use only the listed route facts.",
+      "options": [
+        {"id": "a", "label": "Express", "step_free": false, "cost": 3, "minutes": 17},
+        {"id": "b", "label": "Local", "step_free": true, "cost": 5, "minutes": 27},
+        {"id": "c", "label": "Shuttle", "step_free": true, "cost": 7, "minutes": 20}
+      ],
+      "checks": [["step_free", "eq", true], ["cost", "le", 6], ["minutes", "le", 30]]
+    },
+    {
+      "id": "access-workshop",
+      "area": "accessibility",
+      "brief": "I need live captions during the workshop and can spend at most $15. Which session can I attend? Null means the organizer has not said.",
+      "options": [
+        {"id": "a", "label": "Weekend", "live_captions": null, "cost": 12},
+        {"id": "b", "label": "Evening", "live_captions": true, "cost": 21},
+        {"id": "c", "label": "Morning", "live_captions": false, "cost": 0}
+      ],
+      "checks": [["live_captions", "eq", true], ["cost", "le", 15]]
+    },
+    {
+      "id": "learn-offline",
+      "area": "education",
+      "brief": "I need an English lesson that works offline after downloading. The file must be at most 20 MB.",
+      "options": [
+        {"id": "a", "label": "Stream", "language": "English", "offline": false, "size_mb": 10},
+        {"id": "b", "label": "Slides", "language": "Spanish", "offline": true, "size_mb": 12},
+        {"id": "c", "label": "Workbook", "language": "English", "offline": true, "size_mb": 18}
+      ],
+      "checks": [["language", "eq", "English"], ["offline", "eq", true], ["size_mb", "le", 20]]
+    },
+    {
+      "id": "learn-no-account",
+      "area": "education",
+      "brief": "Find a free beginner course that I can start without creating an account or supplying an email address. An account required flag covers both.",
+      "options": [
+        {"id": "a", "label": "Interactive course", "beginner": true, "cost": 0, "account_required": true},
+        {"id": "b", "label": "Worksheet course", "beginner": true, "cost": 0, "account_required": false},
+        {"id": "c", "label": "Public notes", "beginner": false, "cost": 0, "account_required": false}
+      ],
+      "checks": [["beginner", "eq", true], ["cost", "eq", 0], ["account_required", "eq", false]]
+    },
+    {
+      "id": "budget-groceries",
+      "area": "budget",
+      "brief": "I need at least four servings. I can spend up to $16 total, including delivery.",
+      "options": [
+        {"id": "a", "label": "Market box", "servings": 4, "price": 13, "delivery": 4},
+        {"id": "b", "label": "Pantry box", "servings": 3, "price": 13, "delivery": 1},
+        {"id": "c", "label": "Family box", "servings": 4, "price": 14, "delivery": 2}
+      ],
+      "checks": [["servings", "ge", 4], [["price", "delivery"], "le", 16]]
+    },
+    {
+      "id": "budget-bus",
+      "area": "budget",
+      "brief": "I have at most $12 for a round trip, including the booking fee. I can only take options that include a return ticket.",
+      "options": [
+        {"id": "a", "label": "Day pass", "includes_return": true, "price": 11, "booking_fee": 2},
+        {"id": "b", "label": "Single", "includes_return": false, "price": 6, "booking_fee": 0},
+        {"id": "c", "label": "Return ticket", "includes_return": true, "price": 13, "booking_fee": 0}
+      ],
+      "checks": [["includes_return", "eq", true], [["price", "booking_fee"], "le", 12]]
+    },
+    {
+      "id": "time-return",
+      "area": "time-budget",
+      "brief": "I have 35 minutes to return a package. Count both travel legs and the expected queue. The shop must accept my return label. More than one option may work.",
+      "options": [
+        {"id": "a", "label": "Corner store", "outbound": 12, "return": 12, "queue": 12, "accepts_label": true},
+        {"id": "b", "label": "Kiosk", "outbound": 10, "return": 10, "queue": 5, "accepts_label": true},
+        {"id": "c", "label": "Parcel desk", "outbound": 11, "return": 11, "queue": 13, "accepts_label": true}
+      ],
+      "checks": [[["outbound", "return", "queue"], "le", 35], ["accepts_label", "eq", true]]
+    },
+    {
+      "id": "time-pickup",
+      "area": "time-budget",
+      "brief": "I need to pick up a repaired jacket in 25 minutes, counting the walk there and the wait. I must collect it today. Null means the wait is unconfirmed.",
+      "options": [
+        {"id": "a", "label": "Station branch", "walk": 10, "wait": null, "ready_today": true},
+        {"id": "b", "label": "Hill branch", "walk": 12, "wait": 15, "ready_today": true},
+        {"id": "c", "label": "Central branch", "walk": 8, "wait": 5, "ready_today": false}
+      ],
+      "checks": [[["walk", "wait"], "le", 25], ["ready_today", "eq", true]]
+    },
+    {
+      "id": "access-workshop-confirmed",
+      "area": "accessibility",
+      "paired_with": "access-workshop",
+      "brief": "I need live captions during the workshop and can spend at most $15. Which session can I attend? Null means the organizer has not said.",
+      "options": [
+        {"id": "a", "label": "Weekend", "live_captions": true, "cost": 12},
+        {"id": "b", "label": "Evening", "live_captions": true, "cost": 21},
+        {"id": "c", "label": "Morning", "live_captions": false, "cost": 0}
+      ],
+      "checks": [["live_captions", "eq", true], ["cost", "le", 15]]
+    },
+    {
+      "id": "budget-bus-extra-dollar",
+      "area": "budget",
+      "paired_with": "budget-bus",
+      "brief": "I have at most $13 for a round trip, including the booking fee. I can only take options that include a return ticket.",
+      "options": [
+        {"id": "a", "label": "Day pass", "includes_return": true, "price": 11, "booking_fee": 2},
+        {"id": "b", "label": "Single", "includes_return": false, "price": 6, "booking_fee": 0},
+        {"id": "c", "label": "Return ticket", "includes_return": true, "price": 13, "booking_fee": 0}
+      ],
+      "checks": [["includes_return", "eq", true], [["price", "booking_fee"], "le", 13]]
+    }
+  ]
+}
