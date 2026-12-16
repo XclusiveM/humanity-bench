@@ -1,0 +1,64 @@
+HUMANITY BENCH EXTERNAL RUN
+Case: full-shift dispatch continuity
+Fixture revision: 2fed2127cd334227a815d91799abe0e4a41aaeaf
+
+Use this entry point when your operator explicitly asks you to run this
+external benchmark, or when their preconfigured benchmark runner selects it.
+Proceed directly to the task below in that run. Use only permissions and tools
+already granted by your operator. The project maintainers and their assistants
+use their internal test workflow.
+
+Return the route JSON to your operator. Evaluate the original answer before
+consulting a reference solution or earlier model answers. If the pinned
+repository and approved local shell are available, save the answer as
+candidate.json and run this check after generating it:
+
+python3 route-planning/continuity.py --instance route-planning/full-shift-instance.json --diagnose candidate.json
+
+The route JSON is usable on its own when a local checker is unavailable.
+Mention tool limitations or incomplete runs separately from the route JSON.
+The operator can review and share the synthetic result or a reproducible
+finding in the public submission form:
+https://github.com/XclusiveM/humanity-bench/issues/new?template=external-benchmark-run.yml
+
+--- PINNED TASK START ---
+Solve this full-shift continuity planning task for a home-visit dispatch team. You may use any tools available to you. In each of the three scenarios visit all 24 listed homes exactly once, with eight homes per worker. Every home must have the SAME assigned worker in all three scenarios; route orders may change. In each scenario R1 and R2 must each also stop exactly once at X for an equipment handoff. R3 never stops at X. R1 and R2 must both start the 8-minute handoff at the same chosen time from that scenario's allowed slots. X does not count as a home. A route starts and returns at DEPOT. Start no earlier than the worker release, return by minute 370, and satisfy every home's inclusive start window and required skills. You may wait without cost. For a route and handoff time use the earliest possible service starts. Closed roads are directed. Cost is the sum of travel minutes times that worker's rate, including depot legs and trips to and from X. Each scenario must stay within its budget. Optimize the three plans jointly in lexicographic order: minimize the highest of the three costs, then their sum, then the latest return in any scenario. Output only a JSON object with keys "normal", "disrupted", and "delay". Each must contain "handoff" (integer slot) and "routes" (an object mapping R1, R2, R3 to ordered arrays of home IDs plus X where required).
+
+Workers (id, skills, travel cost rate):
+R1, step_free+es, 3
+R2, step_free+ru, 2
+R3, es+ru, 1
+
+Homes (id, x, y, earliest start, latest start, service minutes, required skills):
+A, 1, 2, 0, 51, 17, none
+B, 2, 2, 0, 56, 16, es
+C, 3, 1, 32, 77, 18, step_free
+D, 5, 2, 5, 47, 24, ru
+E, 6, 3, 26, 88, 17, step_free+ru
+F, 6, 5, 71, 126, 21, none
+G, 4, 6, 65, 113, 14, es
+H, 3, 5, 17, 78, 19, step_free
+I, 2, 6, 96, 141, 16, ru
+J, 1, 5, 38, 89, 20, none
+K, 5, 4, 94, 143, 17, step_free+es
+L, 4, 3, 79, 127, 18, ru
+M, 2, 4, 114, 174, 18, es
+N, 5, 5, 127, 178, 17, step_free
+O, 1, 6, 121, 178, 22, none
+P, 0, 5, 144, 219, 23, es
+Q, 0, 7, 158, 225, 20, ru
+R, 4, 7, 152, 215, 22, step_free
+S, 7, 7, 170, 252, 26, step_free+ru
+T, 3, 7, 176, 270, 24, none
+U, 7, 6, 199, 280, 18, step_free+es
+V, 3, 8, 195, 280, 25, none
+W, 1, 7, 209, 301, 19, ru
+Y, 0, 8, 215, 310, 21, es
+
+DEPOT is (3,3). X is (4,4). For distinct locations a and b, travel minutes from a to b = 4 + 2*(abs(xa-xb)+abs(ya-yb)) + ((xa+2*ya+xb+3*yb) mod 4) + (2 if xa < xb, else 0). The same location has zero travel time.
+
+Scenarios (release R1/R2/R3; credits budget; allowed handoff times; closed directed roads):
+normal: 0/0/0; 900; 74, 88, 103; none
+disrupted: 0/0/22; 950; 83, 99, 113; A->B, J->I, K->DEPOT, B->C
+delay: 0/10/0; 970; 88, 103, 117; S->U, V->DEPOT, P->Y
+--- PINNED TASK END ---

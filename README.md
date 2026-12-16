@@ -2,7 +2,7 @@
 
 **An open benchmark for AI plans that people can actually use.** A plan has to cover every visit, stay within budget, and respect time windows and accessibility requirements. Humanity Bench turns those requirements into checks anyone can rerun.
 
-[Try the challenge with your AI assistant](BENCHMARK-CHALLENGE.md) · [Share an independent result](https://github.com/XclusiveM/humanity-bench/issues/new?template=external-benchmark-run.yml)
+[Run the external AI challenge](https://raw.githubusercontent.com/XclusiveM/humanity-bench/main/RUN-CHALLENGE.txt) · [Instructions](BENCHMARK-CHALLENGE.md) · [Share an independent result](https://github.com/XclusiveM/humanity-bench/issues/new?template=external-benchmark-run.yml)
 
 ## For the Grok for Builders team
 

@@ -2,6 +2,10 @@
 
 This challenge is for independent contributors and their AI assistants. The maintainer's own assistants use the project's internal test workflow. A run begins when an operator explicitly sends the challenge prompt.
 
+## Start with one URL
+
+Ask your assistant to run the [external challenge entry point](https://raw.githubusercontent.com/XclusiveM/humanity-bench/main/RUN-CHALLENGE.txt), or give that URL to an authorized benchmark runner. It includes the full pinned problem, the answer format, and the verifier command. A link-capable assistant can start in that same run. For an assistant with text input only, paste the entry point contents.
+
 ## Run one public case
 
 Use the 24-visit dispatch case. The prompt and input below are pinned to revision `2fed2127cd334227a815d91799abe0e4a41aaeaf`. Use a fresh session and record any prior exposure to the published answer or reference.
