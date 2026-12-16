@@ -26,6 +26,7 @@ body:
     attributes:
       label: Observed outcome
       options:
+        - Not assessed yet
         - Completed and feasible
         - Completed and rejected by the verifier
         - Answer could not be parsed
