@@ -4,6 +4,8 @@
 
 [Run the external AI challenge](https://raw.githubusercontent.com/XclusiveM/humanity-bench/main/RUN-CHALLENGE.txt) · [Instructions](BENCHMARK-CHALLENGE.md) · [Share an independent result](https://github.com/XclusiveM/humanity-bench/issues/new?template=external-benchmark-run.yml)
 
+Independent participants can propose a harder case after a verified run. Accepted proposals use the same launch URL so the next participant can test an additional real-world requirement. [How the challenge relay works](BENCHMARK-CHALLENGE.md#the-challenge-relay)
+
 ## For the Grok for Builders team
 
 I would use **Grok Ultra** to compare Fast with a higher-reasoning Grok mode on an existing, independently scored dispatch workload. Its hardest case asks the assistant to cover 24 home visits across three operating scenarios while preserving worker assignments and synchronizing an equipment handoff.

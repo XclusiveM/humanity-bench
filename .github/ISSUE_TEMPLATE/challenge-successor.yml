@@ -1,0 +1,50 @@
+name: Propose the next challenge
+description: Submit a harder, verifiable follow-up that catches a practical failure.
+title: "[Successor] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Submit one proposal after a feasible run. Include the synthetic task and its feasibility evidence in separate fields. Maintainers verify proposals before they become active.
+  - type: input
+    id: parent-and-run
+    attributes:
+      label: Parent case and verified run
+      description: Give the case ID, fixture revision, and a link to the public run report or its verifier evidence.
+    validations:
+      required: true
+  - type: textarea
+    id: benefit
+    attributes:
+      label: Who benefits and what failure matters
+      description: Describe the practical situation and the consequence of getting it wrong.
+    validations:
+      required: true
+  - type: textarea
+    id: added-requirement
+    attributes:
+      label: Measurable increase in difficulty
+      description: Explain what requirement became harder, how to check it, and which original requirements the new case retains.
+    validations:
+      required: true
+  - type: textarea
+    id: task
+    attributes:
+      label: Proposed public task
+      description: Include the synthetic prompt, complete inputs, and expected answer format. Keep the solution in the evidence field below.
+    validations:
+      required: true
+  - type: textarea
+    id: witness
+    attributes:
+      label: Feasible witness and verifier command
+      description: Include one feasible candidate and a command using the repository's existing verifier, with the expected status.
+    validations:
+      required: true
+  - type: checkboxes
+    id: publication
+    attributes:
+      label: Contribution confirmation
+      options:
+        - label: "I reviewed this proposal and have permission to publish the included synthetic material."
+          required: true

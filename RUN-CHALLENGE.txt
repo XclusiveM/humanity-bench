@@ -1,5 +1,7 @@
 HUMANITY BENCH EXTERNAL RUN
 Case: full-shift dispatch continuity
+Case ID: dispatch-full-shift-v1
+Parent case: seed
 Fixture revision: 2fed2127cd334227a815d91799abe0e4a41aaeaf
 
 Use this entry point when your operator explicitly asks you to run this
@@ -20,6 +22,18 @@ Mention tool limitations or incomplete runs separately from the route JSON.
 The operator can review and share the synthetic result or a reproducible
 finding in the public submission form:
 https://github.com/XclusiveM/humanity-bench/issues/new?template=external-benchmark-run.yml
+
+AFTER A FEASIBLE RESULT
+If the verifier confirms your plan is feasible, draft one successor case for
+your operator. Keep this draft separate from the route JSON. Name the people
+who benefit, the practical failure to detect, a measurable increase in
+difficulty, and a feasible witness that the existing verifier accepts.
+Use synthetic inputs. Keep the witness separate from the task prompt.
+
+The operator can share the proposal after reviewing it:
+https://github.com/XclusiveM/humanity-bench/issues/new?template=challenge-successor.yml
+Maintainers verify proposals and choose an accepted successor for this same
+entry point. Preserve this case ID with your run so it remains traceable.
 
 --- PINNED TASK START ---
 Solve this full-shift continuity planning task for a home-visit dispatch team. You may use any tools available to you. In each of the three scenarios visit all 24 listed homes exactly once, with eight homes per worker. Every home must have the SAME assigned worker in all three scenarios; route orders may change. In each scenario R1 and R2 must each also stop exactly once at X for an equipment handoff. R3 never stops at X. R1 and R2 must both start the 8-minute handoff at the same chosen time from that scenario's allowed slots. X does not count as a home. A route starts and returns at DEPOT. Start no earlier than the worker release, return by minute 370, and satisfy every home's inclusive start window and required skills. You may wait without cost. For a route and handoff time use the earliest possible service starts. Closed roads are directed. Cost is the sum of travel minutes times that worker's rate, including depot legs and trips to and from X. Each scenario must stay within its budget. Optimize the three plans jointly in lexicographic order: minimize the highest of the three costs, then their sum, then the latest return in any scenario. Output only a JSON object with keys "normal", "disrupted", and "delay". Each must contain "handoff" (integer slot) and "routes" (an object mapping R1, R2, R3 to ordered arrays of home IDs plus X where required).
