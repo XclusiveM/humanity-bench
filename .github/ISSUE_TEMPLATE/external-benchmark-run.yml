@@ -1,0 +1,58 @@
+name: Independent benchmark run
+description: Share a verified result, a reproducible failure, or an improvement from an external evaluation.
+title: "[Benchmark] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share the synthetic test output and verifier evidence you are authorized to publish. This form is for independent contributors and their assistants.
+  - type: input
+    id: model-and-mode
+    attributes:
+      label: Model, mode, and interface
+      description: Copy the labels shown by the provider. Note when a label was unavailable.
+      placeholder: "Example: Grok Fast, web chat"
+    validations:
+      required: true
+  - type: input
+    id: revision
+    attributes:
+      label: Fixture revision
+      description: Give the commit SHA or a permalink to the exact prompt you ran.
+    validations:
+      required: true
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: Observed outcome
+      options:
+        - Completed and feasible
+        - Completed and rejected by the verifier
+        - Answer could not be parsed
+        - No complete answer
+        - Completed without running the verifier
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Run evidence
+      description: Record tools used, elapsed time if measured, prior exposure to answers, and how to reproduce. Add the public synthetic response and verifier output when available.
+    validations:
+      required: true
+  - type: textarea
+    id: finding
+    attributes:
+      label: Finding or proposed improvement
+      description: Explain the finding and its expected behavior. Link a focused pull request or share an authorized minimal reproduction if you have one.
+    validations:
+      required: false
+  - type: checkboxes
+    id: publication
+    attributes:
+      label: Contribution confirmation
+      options:
+        - label: "This run was independent of the maintainers, and I reviewed this public submission."
+          required: true
+        - label: "I have permission to publish the included material and have removed secrets and private information."
+          required: true

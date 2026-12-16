@@ -2,6 +2,8 @@
 
 **An open benchmark for AI plans that people can actually use.** A plan has to cover every visit, stay within budget, and respect time windows and accessibility requirements. Humanity Bench turns those requirements into checks anyone can rerun.
 
+[Try the challenge with your AI assistant](BENCHMARK-CHALLENGE.md) · [Share an independent result](https://github.com/XclusiveM/humanity-bench/issues/new?template=external-benchmark-run.yml)
+
 ## For the Grok for Builders team
 
 I would use **Grok Ultra** to compare Fast with a higher-reasoning Grok mode on an existing, independently scored dispatch workload. Its hardest case asks the assistant to cover 24 home visits across three operating scenarios while preserving worker assignments and synchronizing an equipment handoff.
